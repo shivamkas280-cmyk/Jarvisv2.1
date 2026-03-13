@@ -142,10 +142,68 @@ if(!text) return
 
 addMessage("user",text)
 
+let lower=text.toLowerCase()
+
+if(
+lower.includes("tumhe kisne banaya") ||
+lower.includes("kisne banaya") ||
+lower.includes("who made you") ||
+lower.includes("who created you")
+){
+
+addMessage("assistant","Mujhe Shivam ne banaya hai.")
+return
+}
+
 chats[currentChat].messages.push({
 role:"user",
 content:text
 })
+
+input.value=""
+
+let apiKey=localStorage.getItem("openrouter_api")
+let model=localStorage.getItem("model_name") || "deepseek/deepseek-chat"
+
+addMessage("assistant","Soch raha hu...")
+
+try{
+
+let res=await fetch("https://openrouter.ai/api/v1/chat/completions",{
+method:"POST",
+headers:{
+"Authorization":"Bearer "+apiKey,
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+model:model,
+messages:chats[currentChat].messages
+})
+})
+
+let data=await res.json()
+
+let reply=data.choices[0].message.content
+
+chatBox.lastChild.remove()
+
+addMessage("assistant",reply)
+
+chats[currentChat].messages.push({
+role:"assistant",
+content:reply
+})
+
+saveChats()
+
+}catch(e){
+
+chatBox.lastChild.remove()
+addMessage("assistant","Error: "+e.message)
+
+}
+
+}
 
 input.value=""
 
